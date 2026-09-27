@@ -2,6 +2,11 @@
 
 **Infrastructure for running untrusted AI agents without giving the agent the keys to the kingdom.**
 
+[![Status](https://img.shields.io/badge/status-pre--1.0-orange)](#status)
+[![Focus](https://img.shields.io/badge/focus-demo%20%2F%20RC-blueviolet)](#current-goal)
+[![Design](https://img.shields.io/badge/design-explicit%20trust%20boundaries-6f42c1)](#design-principles)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+
 ThinkPixel is a family of independently deployable components for building governed AI-agent systems.
 
 The central idea is simple:
@@ -12,39 +17,67 @@ Authority, long-lived credentials, durable state, policy enforcement, and eviden
 
 ThinkPixel does **not** prescribe how an agent plans, reasons, or loops. Agent harnesses are replaceable. ThinkPixel owns the infrastructure around them: delegated authority, isolated execution, durable work, model access, tool access, credentials, evidence, and lifecycle.
 
-> **Status:** ThinkPixel is under active pre-1.0 development. Individual components range from contract/design work to release candidates. The complete platform is **not currently presented as a production-qualified integrated system**.
+## Status
 
----
+ThinkPixel is under active pre-1.0 development.
+
+Individual components range from contract work to release candidates. The complete platform is **not yet presented as a production-qualified integrated system**.
+
+The project is currently focused on producing a narrow, reproducible end-to-end release-candidate path rather than independently completing every repository.
+
+_Status snapshot: 2026-09-27._
 
 ## Current goal
 
-The immediate goal is not to make every ThinkPixel repository independently complete.
+The target vertical slice is:
 
-It is to prove one useful vertical slice end to end:
+> Give an approved Codex agent a GitHub repository, run it in isolated disposable compute, route model access through ThinkPixelLLMGW, route a governed GitHub operation through ThinkPixelTG, destroy the execution sandbox completely, reconstruct execution on fresh compute, and continue the same durable Session/Workspace under ThinkPixelAG authority.
 
-> Give an approved Codex agent a GitHub repository, run it in isolated disposable compute, route model access through ThinkPixelLLMGW, route a governed GitHub operation through ThinkPixelTG, destroy the execution sandbox completely, reconstruct execution on fresh compute, and continue the same durable session/workspace under ThinkPixelAG authority.
+The demonstration should make these properties visible:
 
-The demo should make six properties visible:
+**Agents are untrusted. Authority is external. Credentials are external. Compute is disposable. State is durable. Side effects are governed.**
 
-**Agents are untrusted.
-Authority is external.
-Credentials are external.
-Compute is disposable.
-State is durable.
-Side effects are governed.**
+### Demo / RC progress
 
-The architecture should be demonstrated by a running system, not merely described by a diagram.
+| Milestone | What it proves | Status |
+|---|---|---|
+| **Demo A — runtime is real** | Codex runs through `thinkpixel-agentd` inside Kubernetes Agent Sandbox/Kata; threads, turns, events, completion and interruption work. | **Component proof achieved in AR.** Current Kata evidence uses a loopback model fixture rather than the integrated LLMGW path. |
+| **Demo B — state survives compute** | Session and Workspace state survive sandbox destruction and execution continues on replacement compute. | **In progress.** AR Phase 6 is the main runtime work; WS now provides substantial durable Workspace/materialization foundations. |
+| **Demo C — governed platform** | AG governs the Run, AR executes it, model access goes through LLMGW, and a GitHub side effect goes through TG. | **Next integration milestone.** |
 
----
+The immediate focus is therefore no longer simply making Codex run.
 
-## The current critical path
+It is:
+
+```text
+Session
+  → Execution
+  → durable Workspace / checkpoint
+  → sandbox deletion
+  → replacement sandbox
+  → same logical Session continues
+```
+
+followed by:
+
+```text
+AG
+  → AR
+  → Codex / LLMGW
+  → TG / GitHub
+  → suspend
+  → sandbox replacement
+  → continuation
+```
+
+## Current integration path
 
 ```mermaid
 flowchart LR
     C[Client / IDE / automation] --> AG[ThinkPixelAG<br/>authority + governance]
     AG -->|governed Run| AR[ThinkPixelAR<br/>agent runtime]
 
-    AR <-->|durable work context| WS[(Workspace persistence)]
+    AR <-->|materialize / persist / reattach| WS[ThinkPixelWS<br/>durable workspace]
 
     AR -->|model requests| LLMGW[ThinkPixelLLMGW<br/>LLM gateway]
     LLMGW --> MODEL[Model provider]
@@ -54,73 +87,63 @@ flowchart LR
     TG --> GH[GitHub]
 
     AR -.->|sandbox destroyed| REPLACE[Fresh compute]
-    REPLACE -.->|resume Session| AR
+    REPLACE -.->|resume Session + Workspace| AR
 ```
 
-For the first integrated slice, the critical components are:
+The first integrated RC may intentionally support only:
 
-| Component                             | Responsibility                                                                   | Current role                                                                   |
-| ------------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [ThinkPixelAG](../ThinkPixelAG)       | Run authority, governance, policy, approvals, revocation, resource envelopes     | **Required** — authority/control plane                                         |
-| [ThinkPixelAR](../ThinkPixelAR)       | Disposable agent execution, Sessions, harness adaptation, recovery               | **Required** — primary critical path                                           |
-| [ThinkPixelLLMGW](../ThinkPixelLLMGW) | Governed model access, provider abstraction, credentials, budgets and accounting | **Required** — one real model path                                             |
-| [ThinkPixelTG](../ThinkPixelTG)       | Governed tool execution, downstream credentials, side effects and evidence       | **Required** — one real GitHub operation                                       |
-| [ThinkPixelWS](../ThinkPixelWS)       | Durable roaming work context                                                     | **Minimal support** — only enough durable workspace behavior to prove recovery |
+- one harness: Codex;
+- one sandbox/runtime path;
+- one Kubernetes configuration;
+- one Workspace/storage strategy;
+- one model-provider route through LLMGW;
+- one TG connector: GitHub;
+- one scripted golden-path scenario.
 
-The first slice intentionally does **not** require every planned platform capability.
+Broader compatibility belongs to release promotion.
 
----
+## Platform components
 
-## What the golden path should prove
+| Component | Role | Current position |
+|---|---|---|
+| [ThinkPixelAG](https://github.com/bdobrica/ThinkPixelAG) | Agent governance and lifecycle control plane: Run authority, policy decisions, resource envelopes, approvals, revocation, and governance evidence. | `rc` — use as the authority plane for the integrated demo; avoid unrelated expansion. |
+| [ThinkPixelAR](https://github.com/bdobrica/ThinkPixelAR) | Agent runtime: durable Sessions, isolated/disposable execution, harness adaptation, recovery, and runtime events. | `implementation` — Codex/Kata runtime proof achieved; durable Session recovery and integrated execution are now the critical path. |
+| [ThinkPixelWS](https://github.com/bdobrica/ThinkPixelWS) | Durable roaming Workspaces: persistent work context, immutable generations, materializations, snapshots, forks, and provenance. | `implementation` — durable metadata APIs, materialization state, leases/fencing, Kubernetes storage primitives, and replacement-compute persistence work are underway. |
+| [ThinkPixelLLMGW](https://github.com/bdobrica/ThinkPixelLLMGW) | LLM gateway for provider abstraction, model routing, credentials, budgets, accounting, and model-access policy. | `rc` — Chat Completions path available; one real route is required for the integrated demo. |
+| [ThinkPixelTG](https://github.com/bdobrica/ThinkPixelTG) | Tool gateway and enforcement point for governed tool calls, downstream credentials, side effects, idempotency, and evidence. | `implementation` — required for one visible governed GitHub operation. |
+| [ThinkPixelMP](https://github.com/bdobrica/ThinkPixelMP) | Marketplace and software supply-chain plane for Skills, runtimes, MCP servers, agent bundles, and other immutable artifacts. | `implementation` — deferred from the first demo; immutable artifacts may initially be pinned directly. |
+| [ThinkPixelMEM](https://github.com/bdobrica/ThinkPixelMEM) | Long-term agent memory with provenance, temporal revisions, retrieval, correction, and forgetting. | `contract` — intentionally outside the first demo critical path. |
+| [ThinkPixelGR](https://github.com/bdobrica/ThinkPixelGR) | Guardrails evaluator for model, tool, retrieval, and ingestion content. | `implementation` — initial deterministic evaluation path exists; integrate when required by a concrete demonstrated flow. |
+| [ThinkPixelXP](https://github.com/bdobrica/ThinkPixelXP) | Experimentation and evaluation plane for immutable variants, assignment, exposure/outcome evidence, offline/shadow evaluation, controlled experiments, and statistical analysis. | `implementation` — deferred until stable executions exist to compare. |
 
-A successful demonstration should be able to show this sequence:
+### Search / RAG lineage
 
-1. ThinkPixelAG authorizes a governed Run.
-2. ThinkPixelAR starts a real Codex harness inside isolated compute.
-3. The agent interacts with a model through ThinkPixelLLMGW rather than receiving model credentials directly.
-4. Work survives outside the disposable execution sandbox.
-5. At least one visible GitHub side effect passes through ThinkPixelTG.
-6. The agent never receives the long-lived GitHub credential used for that operation.
-7. The execution sandbox is destroyed completely.
-8. Fresh compute is created and the same logical Session/workspace is reconstructed.
-9. Execution continues with stable platform identity and observable evidence linking the resumed work to its governing authority.
+| Component | Role | Status |
+|---|---|---|
+| [ThinkPixelSR / ThinkPixelInfra](https://github.com/bdobrica/ThinkPixelInfra) | Search and retrieval/RAG infrastructure. | Existing standalone implementation. Its eventual integration boundary with the agent platform remains intentionally undefined. |
 
-A narrow but real implementation is preferable to a broad simulated one.
+The canonical machine-readable component catalog is [`catalog/components.yaml`](catalog/components.yaml).
 
-For the first release-candidate path, it is acceptable to support only:
-
-* one harness;
-* one sandbox implementation;
-* one Kubernetes/runtime configuration;
-* one model-provider route;
-* one tool connector;
-* one persistence strategy;
-* one scripted golden-path scenario.
-
-Broader compatibility comes after the vertical slice is reproducible.
-
----
+Individual component repositories remain the source of truth for detailed implementation status.
 
 ## ThinkPixel is not an agent framework
 
-ThinkPixel does not attempt to own the agent reasoning loop.
+ThinkPixel does not own the agent reasoning loop.
 
-Codex, Claude Code, custom agents, future agent harnesses, or other orchestration systems should be able to run inside the execution boundary without becoming the authority for the system around them.
+Codex, Claude Code, custom agents, future harnesses, or other orchestration systems should be able to run inside the execution boundary without becoming authoritative for the infrastructure around them.
 
 ThinkPixel is concerned with questions such as:
 
-* Who authorized this agent to run?
-* What resources may it consume?
-* Which model may it access?
-* Which credentials may indirectly be used on its behalf?
-* Which external side effects are allowed?
-* Where does durable work survive when compute disappears?
-* What evidence proves what happened?
-* How can authority be revoked without trusting the agent to cooperate?
+- Who authorized this agent to run?
+- What resources may it consume?
+- Which model may it access?
+- Which credentials may indirectly be used on its behalf?
+- Which external side effects are allowed?
+- Where does work survive when compute disappears?
+- What evidence proves what happened?
+- How can authority be revoked without trusting the agent to cooperate?
 
-Agent implementations should be replaceable without moving these responsibilities into the agent itself.
-
----
+Agent implementations should remain replaceable.
 
 ## Design principles
 
@@ -128,72 +151,47 @@ Agent implementations should be replaceable without moving these responsibilitie
 
 An agent may request an operation. That does not make the operation authorized.
 
-Policy decisions and enforceable authority belong outside the agent execution environment.
+Policy and enforceable authority belong outside the agent execution environment.
 
 ### Credentials stay outside the sandbox
 
-Long-lived provider, GitHub, cloud, and enterprise credentials should not need to be handed to arbitrary agent code.
+Long-lived model-provider, GitHub, cloud, and enterprise credentials should not need to be handed to arbitrary agent code.
 
 Gateways perform privileged operations on behalf of appropriately authorized workloads.
 
 ### Compute is disposable
 
-An execution environment should be destroyable without destroying the logical agent Session or its governed work.
+A sandbox, Pod, VM, harness process, or runtime worker should be destroyable without destroying the logical Session or its durable work.
 
-Recovery onto replacement compute is a normal lifecycle operation, not an exceptional disaster-recovery mechanism.
+Replacement is a normal lifecycle operation.
 
 ### Durable state has explicit owners
 
-Runtime state, workspace state, memory, governance state, evidence, and artifact metadata should not silently collapse into one database owned by an agent runtime.
+Runtime state, Workspace state, memory, governance state, evidence, and artifact metadata do not silently collapse into one database owned by the agent runtime.
 
 ### Side effects are governed
 
-External actions should cross an enforcement boundary where identity, authorization, credentials, idempotency, policy, and evidence can be handled explicitly.
+External actions cross an enforcement boundary where identity, authorization, credentials, idempotency, policy, and evidence can be handled explicitly.
 
 ### Components remain replaceable
 
-ThinkPixel is deliberately decomposed around ownership and security boundaries rather than around the goal of accumulating services.
+ThinkPixel is decomposed around ownership and trust boundaries rather than around accumulating services.
 
-A component exists because it owns a meaningful boundary, not merely because the architecture has room for another service.
+A component exists because it owns a meaningful boundary.
 
----
+## Use cases
 
-## Platform components
+Concrete applications are documented under [`docs/use-cases/`](docs/use-cases/).
 
-The full architecture contains components beyond the current critical path.
+| Use case | Components | Status |
+|---|---|---|
+| [Hybrid WordPress Search](docs/use-cases/wordpress-hybrid-search.md) | ThinkPixelSR / ThinkPixelInfra | Existing / standalone |
 
-### Core integration path
-
-| Component                             | Role                                     | Maturity         |
-| ------------------------------------- | ---------------------------------------- | ---------------- |
-| [ThinkPixelAG](../ThinkPixelAG)       | Agent governance and lifecycle authority | `rc`             |
-| [ThinkPixelAR](../ThinkPixelAR)       | Agent runtime and disposable execution   | `implementation` |
-| [ThinkPixelLLMGW](../ThinkPixelLLMGW) | Governed LLM access                      | `rc`             |
-| [ThinkPixelTG](../ThinkPixelTG)       | Governed tool execution                  | `implementation` |
-
-### Supporting platform components
-
-| Component                         | Role                                  | Current relationship to the first slice                        |
-| --------------------------------- | ------------------------------------- | -------------------------------------------------------------- |
-| [ThinkPixelWS](../ThinkPixelWS)   | Durable roaming Workspaces            | Minimal persistence/recovery capability required               |
-| [ThinkPixelMP](../ThinkPixelMP)   | Marketplace and software supply chain | Deferred; immutable artifacts may initially be pinned directly |
-| [ThinkPixelMEM](../ThinkPixelMEM) | Governed long-term agent memory       | Deferred                                                       |
-| [ThinkPixelGR](../ThinkPixelGR)   | Guardrail evaluation                  | Deferred unless required by a concrete demonstrated path       |
-| [ThinkPixelXP](../ThinkPixelXP)   | Experimentation and evaluation        | Deferred until stable executions exist to compare              |
-
-### Adjacent / integration boundary TBD
-
-| Component                             | Role                                             | Status                                                                                    |
-| ------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------- |
-| [ThinkPixelInfra](../ThinkPixelInfra) | Existing search / retrieval / RAG implementation | Standalone; its eventual boundary with the agent platform remains intentionally undefined |
-
-The platform does not force a component into the critical path merely because an AI platform is expected to have that capability.
-
----
+New use cases should be added when there is a concrete problem, end-to-end flow, and implementation or demonstrable path—not merely because a platform component exists.
 
 ## Component maturity
 
-ThinkPixel uses a small common maturity vocabulary for ecosystem-level reporting:
+ThinkPixel uses a small ecosystem-level maturity vocabulary:
 
 ```mermaid
 flowchart LR
@@ -204,74 +202,26 @@ flowchart LR
     RC --> QUALIFIED["qualified"]
 ```
 
-These values describe **engineering maturity**, not importance.
+These values describe engineering maturity, not importance.
 
-They also do not imply that all components advance in lockstep.
-
-For example, a component can be individually mature while the platform-level path that consumes it is still incomplete.
-
-The canonical machine-readable component catalog is:
-
-[`catalog/components.yaml`](catalog/components.yaml)
-
-Individual component repositories remain the source of truth for their detailed implementation status.
-
----
-
-## Platform integration status
-
-Component maturity and platform integration are intentionally separate.
-
-The current platform priority is:
-
-```mermaid
-flowchart LR
-    AG["ThinkPixelAG<br/>authority + governance"]
-    AR["ThinkPixelAR<br/>agent runtime"]
-    LLMGW["ThinkPixelLLMGW<br/>LLM gateway"]
-    TG["ThinkPixelTG<br/>tool gateway"]
-    MODEL["Model provider"]
-    GH["GitHub"]
-    WS[("Durable workspace / recovery")]
-
-    AG -->|governed Run| AR
-
-    AR -->|model requests| LLMGW
-    LLMGW --> MODEL
-
-    AR -->|tool intent| TG
-    TG --> GH
-    TG -->|authorize / approve / meter| AG
-
-    AR <-->|durable work context| WS
-```
-
-Other components should be integrated when a demonstrated capability requires them, rather than because their repositories exist.
-
-See [`docs/development/ALIGNMENT.md`](docs/development/ALIGNMENT.md) for the current cross-repository development priority.
-
----
+Component maturity and platform integration are intentionally separate: a component may be individually mature while the end-to-end path consuming it remains incomplete.
 
 ## Releases and compatibility
 
 ThinkPixel components are independently versioned.
 
-A ThinkPixel **platform release** therefore does not mean every repository shares the same version.
+A platform release does not require every repository to share one version. Instead, a platform release should identify a tested combination containing:
 
-Instead, a platform release is a tested manifest containing:
+- exact component revisions;
+- required runtime/artifact revisions;
+- the environment in which they were exercised;
+- verified end-to-end scenarios;
+- known limitations;
+- reproduction instructions or evidence.
 
-* exact component revisions;
-* required runtime or artifact revisions;
-* the environment in which they were exercised;
-* verified end-to-end scenarios;
-* known limitations;
-* evidence or reproduction instructions.
-
-A platform manifest represents a **known tested combination**, not a blanket claim that arbitrary component versions are mutually compatible.
+A release manifest represents a known tested combination, not a claim that arbitrary component versions are mutually compatible.
 
 See [`releases/README.md`](releases/README.md).
-
----
 
 ## Repository purpose
 
@@ -281,19 +231,16 @@ Implementation belongs in the individual component repositories.
 
 This repository owns:
 
-* ecosystem architecture and component ownership;
-* the machine-readable component catalog;
-* cross-component development priorities;
-* platform release and compatibility manifests;
-* end-to-end integration scenarios;
-* platform-level milestones;
-* decisions spanning more than one component.
+- ecosystem architecture and component ownership;
+- the machine-readable component catalog;
+- cross-component development priorities;
+- platform release and compatibility manifests;
+- end-to-end integration scenarios;
+- use-case documentation;
+- platform-level milestones;
+- decisions spanning more than one component.
 
-It should **not** become another implementation service.
-
-Component-specific APIs, deployment instructions, security details, implementation plans, and issue tracking belong in the corresponding component repository.
-
----
+Component-specific APIs, deployment instructions, security details, implementation plans, and issue tracking belong in their respective repositories.
 
 ## Repository layout
 
@@ -302,56 +249,45 @@ Component-specific APIs, deployment instructions, security details, implementati
 ├── catalog/
 │   └── components.yaml
 ├── docs/
-│   └── development/
-│       ├── AGENTS.md
-│       └── ALIGNMENT.md
+│   ├── development/
+│   │   ├── README.md
+│   │   ├── ALIGNMENT.md
+│   │   └── COMPONENT_AGENTS.md
+│   └── use-cases/
+│       ├── README.md
+│       └── wordpress-hybrid-search.md
 ├── releases/
 │   └── README.md
+├── AGENTS.md
 ├── LICENSE
 └── README.md
 ```
-
-Future additions may include schemas and generated views of the metadata:
-
-```text
-schemas/
-  component.schema.json
-  release.schema.json
-```
-
-The intention is for human-readable documentation to increasingly be generated or validated against the machine-readable metadata rather than allowing the two to drift independently.
-
----
 
 ## Development
 
 For cross-repository work, start with:
 
-* [`docs/development/ALIGNMENT.md`](docs/development/ALIGNMENT.md) — current platform objective, critical path, and definition of the integrated demo/RC.
-* [`docs/development/AGENTS.md`](docs/development/AGENTS.md) — shared guidance for development agents and coding harnesses working across the ecosystem.
-* [`catalog/components.yaml`](catalog/components.yaml) — canonical ecosystem component metadata.
-* [`releases/README.md`](releases/README.md) — platform release and compatibility model.
+- [`docs/development/ALIGNMENT.md`](docs/development/ALIGNMENT.md) — current platform objective, critical path, and definition of the integrated demo/RC.
+- [`docs/development/COMPONENT_AGENTS.md`](docs/development/COMPONENT_AGENTS.md) — shared guidance for coding agents and development harnesses working on ThinkPixel components.
+- [`catalog/components.yaml`](catalog/components.yaml) — canonical ecosystem component metadata.
+- [`releases/README.md`](releases/README.md) — platform release and compatibility model.
 
 The development rule is intentionally simple:
 
 > **Prefer work that makes the current end-to-end path move over work that makes an isolated repository look complete.**
 
-Once a vertical slice works reproducibly, package it, document it, pin it, and release it before broadening the architecture.
-
----
+Once a vertical slice works reproducibly, package it, document it succinctly, pin it, and release it before broadening the architecture.
 
 ## Vendor neutrality
 
-ThinkPixel's **interfaces and ownership boundaries** are intended to remain vendor-neutral.
+ThinkPixel's interfaces and ownership boundaries are intended to remain vendor-neutral.
 
-The first reference integration intentionally uses concrete technologies — including Codex, Kubernetes/Kata, and GitHub — because proving one real path is more useful than claiming universal compatibility before it has been exercised.
+The first reference integration intentionally uses concrete technologies—including Codex, Kubernetes Agent Sandbox, Kata Containers, and GitHub—because proving one real path is more useful than claiming universal compatibility before it has been exercised.
 
-Additional harnesses, runtimes, providers, and tool systems should be introduced behind the same boundaries as concrete use cases require them.
-
----
+Additional harnesses, runtimes, model providers, storage systems, and tool integrations should be introduced behind the same boundaries as concrete use cases require them.
 
 ## License
 
-This repository is licensed under the Apache License 2.0.
+This repository is licensed under the [Apache License 2.0](LICENSE).
 
 Individual ThinkPixel repositories carry their own licensing metadata and should be checked independently.

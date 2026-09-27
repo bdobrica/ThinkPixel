@@ -65,7 +65,7 @@ components:
     name: ThinkPixelWS
     repository: bdobrica/ThinkPixelWS
     platform_area: workspace
-    maturity: contract
+    maturity: implementation
 
     role: >-
       Durable roaming Workspaces with persistent work context, immutable
