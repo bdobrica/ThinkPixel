@@ -216,6 +216,31 @@ Durable architectural knowledge belongs elsewhere.
 
 ---
 
+## One execution path
+
+Every capability MUST use the same application execution path in production,
+release candidates, demos, tests, and local development. Use the same supported
+entry points, runtime implementation, contracts, and enforcement boundaries.
+
+* Treat a demo as a temporary external fixture for qualifying the release or
+  release candidate. Supply inputs, test data, dependency endpoints, credentials,
+  and policy through supported configuration and APIs. Keep fixture setup,
+  orchestration, and cleanup outside the application artifact.
+* Keep demo- and test-only commands, flags, config types, environment variables,
+  runtime branches, and build tags out of the application. Exercise the same
+  application implementation in local and unpublished builds too. A separate
+  binary or image built for a fixture cannot qualify a release. Test doubles
+  may replace dependencies at existing interfaces while exercising the same
+  application code and behavior.
+* Accommodate supported deployment constraints, including slow storage and
+  limited compute, through documented runtime settings. Make operational
+  timeouts and resource limits adjustable without rebuilding binaries or images.
+  Use measured environment behavior to size nested deadlines. Give outer
+  stages enough time to receive inner results while preserving authorization,
+  expiry, cancellation, and other safety bounds.
+
+---
+
 ## Release rules
 
 A platform release is a **tested combination**, not a synchronized version number.
@@ -271,9 +296,14 @@ For changes affecting an integration scenario, prefer:
 2. affected cross-component integration checks;
 3. actual golden-path execution.
 
-A repository-wide green check is useful.
-
-It is not a substitute for exercising the capability being claimed.
+For a change that affects a user workflow or integration, run the representative
+workflow through its normal entry points and verify the result the user
+actually receives. For demo or release qualification, use the actual release
+or candidate artifacts and the real integrations included in the claim.
+Record the artifact identities, relevant environment settings, terminal result,
+and any required external effects. Automated checks support this evidence.
+If the workflow fails or cannot be exercised, record the failing or unverified
+step and keep qualification open.
 
 Never state that a test, demo, deployment, integration, or release was verified when it was not.
 

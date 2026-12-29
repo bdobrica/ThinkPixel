@@ -43,7 +43,24 @@ The scenario should visibly demonstrate six properties:
 5. **State is durable.**
 6. **Side effects are governed.**
 
-A shortcut is acceptable only if these claims remain true.
+The scenario uses the same application execution path as every other deployment.
+
+---
+
+## One execution path for the milestone
+
+Use the actual release-candidate artifacts and their supported entry points
+throughout this scenario. The scratch repository, identities, policy, and
+orchestration are temporary fixtures supplied through supported configuration
+and APIs. Keep fixture-specific logic and alternate application builds out of the
+scenario. Set environment-specific budgets through documented runtime
+configuration under the [one execution path rule](../../AGENTS.md#one-execution-path).
+
+Exercise the complete workflow and verify the result visible to the user,
+including the governed GitHub effect and completion of the resumed Session.
+Use real dependencies for the integrations in the milestone claim. Record
+artifact identities, fixture settings, outcomes, and any unverified steps
+before claiming success.
 
 ---
 
@@ -262,7 +279,7 @@ Examples:
 * stale or fenced execution can continue performing governed actions;
 * recovery creates a new logical Session rather than continuing the existing one.
 
-A demo that cheats is worse than no demo.
+A run with fixture-specific application behavior cannot qualify the milestone.
 
 ### P2 — Make the path reproducible
 
