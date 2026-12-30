@@ -54,9 +54,15 @@ mkdir -p ../internal/webassets/dist && cp -r dist/* ../internal/webassets/dist/
 cd .. && go test ./...
 ```
 
-Build and push the ARM64 container image:
+Build and push the multi-arch container image manually:
 
 ```sh
-docker buildx build --platform linux/arm64 --push \
+docker buildx build --platform linux/amd64,linux/arm64 --push \
   -t quay.io/bdobrica/thinkpixel-console:v0.1.0-alpha.1 ./console
 ```
+
+## CI & Tag Releases
+
+- `.github/workflows/ci.yml` verifies the React/TypeScript SPA build, Go formatting/vet/race tests, and multi-arch (`linux/amd64,linux/arm64`) container build on pull requests and pushes to `main`.
+- `.github/workflows/release.yml` builds and pushes multi-arch images to `quay.io/bdobrica/thinkpixel-console` when pushing a semver tag matching `v*` or `console-v*` (e.g. `v0.1.0-alpha.2`, `v0.1.0`, or `console-v0.1.0`), or via manual `workflow_dispatch`.
+- Repository secrets `QUAY_USERNAME` and `QUAY_PASSWORD` are required for publishing. Non-prerelease tags also update `:latest`; every publish also tags `:sha-<12-char-sha>`.
