@@ -1,0 +1,13 @@
+# Local environment & secrets
+.env
+.env.*
+!.env.example
+
+# Build & tooling artifacts
+console/web/node_modules/
+console/web/dist/
+console/internal/webassets/dist/*
+!console/internal/webassets/dist/.gitkeep
+console/bin/
+.cache/
+*.local

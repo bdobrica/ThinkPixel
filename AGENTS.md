@@ -1,11 +1,12 @@
 # AGENTS.md
 
-This is the **umbrella and metadata repository** for the ThinkPixel platform.
+This is the **umbrella, metadata, and unified user-facing console repository** for the ThinkPixel platform.
 
-It does not own component implementation.
+It does not own backend component implementation or component-specific administration interfaces.
 
-This repository exists to coordinate the ecosystem:
+This repository exists to coordinate the ecosystem and present it as one product:
 
+* unified user-facing experience under `./console/` (stateless BFF + SPA over published component APIs);
 * cross-component architecture;
 * platform development alignment;
 * component metadata;
@@ -35,10 +36,11 @@ Do not perform documentation archaeology when the required behavior and ownershi
 
 ## Repository boundary
 
-This repository owns **coordination**, not implementation.
+This repository owns **coordination** and the **unified user-facing ThinkPixel Console (`./console/`)**, not backend component implementation.
 
 Appropriate changes include:
 
+* developing and deploying the unified user-facing ThinkPixel Console under `./console/` (which consumes published AG, AR, TG, and LLMGW APIs without owning governance authority, durable backend state, or provider credentials);
 * changing cross-component development priorities;
 * updating component catalog metadata;
 * documenting platform-level architecture;
@@ -48,18 +50,17 @@ Appropriate changes include:
 * correcting ecosystem links or ownership information;
 * adding validation for umbrella metadata.
 
-Implementation of AG, AR, WS, MEM, MP, TG, LLMGW, GR, XP, Infra/SR, or another component belongs in that component's repository.
+Implementation of AG, AR, WS, MEM, MP, TG, LLMGW, GR, XP, Infra/SR, or component-specific administration interfaces belongs in that component's repository.
 
 Do not add:
 
-* service implementation code;
-* component-specific API implementations;
-* component-local migrations;
-* component-local deployment machinery;
-* private component configuration;
+* backend component service implementation code;
+* component-specific API implementations or component-local databases/migrations;
+* component-specific administration interfaces;
+* private component configuration or secrets;
 * duplicated component documentation.
 
-If a platform task requires implementation changes in another repository, identify the owning component rather than moving that implementation into this repository.
+If the unified Console exposes a missing capability in AG, AR, TG, LLMGW, or another component, implement that capability in the owning component repository behind its explicit contract rather than working around it in `./console/`.
 
 ---
 
