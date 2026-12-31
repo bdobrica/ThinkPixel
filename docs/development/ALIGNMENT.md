@@ -18,6 +18,126 @@ For release and compatibility semantics, see [`releases/README.md`](../../releas
 
 ---
 
+## To everyone building our products
+
+You have an extraordinary ability.
+
+You can write in an afternoon what would have taken a team of engineers several months.
+
+And that scares the hell out of me.
+
+Because we're going to be tempted to build an extraordinary amount of mediocre software.
+
+We're going to have to develop an extraordinary ability to say **no**.
+
+### 1. Show me what they'd hate going back to
+
+Before you tell me what you're building, show me someone doing their job today.
+
+Where do they struggle? What do they tolerate because they've forgotten that things could be better? What ridiculous little rituals have they developed to get their work done?
+
+Now show me how they'll do that same job with our product.
+
+Imagine they've been using it for a month. Tomorrow morning, we take it away.
+
+What will they miss?
+
+That's the part I want you to make insanely great.
+
+### 2. Bring me a decision
+
+You can explore ten fundamentally different ways of solving a problem before lunch.
+
+Wonderful. Do that.
+
+Then throw nine away.
+
+I don't want to open our application's settings and discover the ten decisions you couldn't make.
+
+Every option we expose is potentially a decision we're asking thousands of people to make because we were unwilling to make it once.
+
+Have an opinion. Develop some taste. Take responsibility for the result.
+
+### 3. Understand the entire experience
+
+I don't care which component you've been assigned.
+
+If you're writing the database layer, understand what happens when someone presses Save.
+
+If you're writing the API, understand what the person writing the client is trying to accomplish.
+
+If you're writing the documentation, understand why the product needs that explanation in the first place.
+
+The customer bought one product.
+
+It should feel as though one person designed every part of it.
+
+### 4. Stop making people operate computers
+
+We finally have computers that understand language, recognize patterns, interpret intentions and can perform extraordinary amounts of work on our behalf.
+
+And you're asking someone to fill in seventeen configuration fields?
+
+Which of those answers do we already know?
+
+Which could we discover?
+
+Which could we choose intelligently?
+
+Which questions are genuinely important enough to interrupt a human being?
+
+Use all that intelligence we've put into the machine to give people less work.
+
+### 5. Show me the product
+
+When you come to a product review, bring something I can use.
+
+Give it to me.
+
+Then shut up.
+
+Let me figure it out.
+
+Watch where I hesitate. Watch what I try to touch. Watch what I assume will happen.
+
+Every time you feel compelled to reach over and explain something, pay attention.
+
+You've just discovered something we haven't finished designing.
+
+### 6. Surprise me with your consideration
+
+I want somebody using our product to occasionally stop and think:
+
+*How the hell did they know I was going to need that?*
+
+That requires understanding what happens thirty seconds after the feature works.
+
+And thirty minutes afterwards.
+
+And thirty days afterwards.
+
+Think about what they're afraid of losing. What they'll inevitably get wrong. What they'll want to do next. What they'll wish they could undo.
+
+That's where you'll find opportunities to make something beautiful.
+
+### 7. Care about the parts nobody will ever see
+
+Someone, somewhere, is going to depend on what we're building.
+
+They'll put their work in it. Their ideas. Their memories. Perhaps their livelihood.
+
+When something goes wrong, I want them to discover that we cared about them even when everything was working perfectly.
+
+That's craftsmanship.
+
+### 8. Know when you're finished
+
+We're finished when adding something else would make the product worse.
+
+And we're always going to have a list of wonderful things we could have added.
+
+---
+
 ## Current objective
 
 Present the four working ThinkPixel components (**AG**, **AR**, **TG**, **LLMGW**) as a **single unified user-facing product** in [`console/`](../../console/).

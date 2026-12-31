@@ -211,7 +211,9 @@ It should not become:
 * a duplicate of the root README;
 * a duplicate of component-local PLAN/TODO files.
 
-When the active platform objective changes, update `./docs/development/ALIGNMENT.md` rather than accumulating historical campaigns inside it.
+When the active platform objective changes, update the milestone sections of `./docs/development/ALIGNMENT.md` rather than accumulating historical campaigns inside it.
+
+Preserve the top **"To everyone building our products"** product principles section intact across milestone rewrites; it is intentionally hosted there so every component agent reads it alongside the active objective.
 
 Durable architectural knowledge belongs elsewhere.
 

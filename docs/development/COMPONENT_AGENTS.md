@@ -16,6 +16,7 @@ At the beginning of a development task, retrieve and read:
 
 Treat it as the platform-level source of truth for:
 
+* product craftsmanship principles ("To everyone building our products");
 * current cross-repository development priority;
 * the active demo/release-candidate target;
 * what is on the critical path;
